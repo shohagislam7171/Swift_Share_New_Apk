@@ -1,0 +1,36 @@
+# ==========================================
+# SwiftShare - Git Ignore Configuration
+# ==========================================
+
+# 1. Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# 2. Build Outputs (Vite)
+dist/
+dist-ssr/
+build/
+
+# 3. Cloudflare & Wrangler (Very Important)
+.wrangler/
+.mf/
+
+# 4. Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+
+# 5. Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 6. Editor & OS Specific Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

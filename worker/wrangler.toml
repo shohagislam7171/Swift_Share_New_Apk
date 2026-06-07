@@ -1,0 +1,33 @@
+# =========================================================
+# SwiftShare - Cloudflare Worker Configuration
+# =========================================================
+
+# ১. প্রজেক্টের প্রাথমিক তথ্য
+name = "swiftshare-backend"
+main = "src/index.js"
+compatibility_date = "2024-06-06"
+compatibility_flags = [ "nodejs_compat" ]
+
+# =========================================================
+# ২. Durable Objects Binding (সিগন্যালিং সার্ভারের জন্য)
+# =========================================================
+# এটি আমাদের রাউটার (index.js) এবং সিগন্যালিং লজিকের (signaling.js) মধ্যে সংযোগ তৈরি করে।
+[durable_objects]
+bindings = [
+  { name = "SIGNAL_ROOM", class_name = "SignalRoom" }
+]
+
+# যখনই আমরা নতুন কোনো Durable Object ক্লাস তৈরি করি, Cloudflare-কে মাইগ্রেশনের মাধ্যমে তা জানাতে হয়।
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SignalRoom"]
+deleted_classes = ["ChatRoom"]
+
+# =========================================================
+# ৩. D1 Database Binding (ইউজার প্রোফাইলের জন্য)
+# =========================================================
+# এটি আমাদের SQLite ডাটাবেসকে 'DB' ভেরিয়েবল হিসেবে Worker-এর সাথে যুক্ত করে।
+[[d1_databases]]
+binding = "DB"
+database_name = "swiftshare-local-db"
+database_id = "51b15f1b-1f2b-4dd7-9a24-ab335d188711"

@@ -1,0 +1,434 @@
+/* ==========================================================================
+   SwiftShare - Core Stylesheet
+   Theme: Dark Glassmorphism (WhatsApp-inspired structure)
+   ========================================================================== */
+
+/* ── 1. CSS Variables & Theming ── */
+:root {
+  /* Default: Dark Theme */
+  --bg-color: #0b0f19;
+  --bg-gradient: radial-gradient(circle at top left, #1a233a 0%, #0b0f19 100%);
+  
+  --glass-bg: rgba(15, 23, 42, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  
+  --primary: #6366f1;
+  --primary-glow: rgba(99, 102, 241, 0.4);
+  --primary-hover: #4f46e5;
+  
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  
+  --danger: #f87171;
+  --success: #34d399;
+  
+  --msg-outgoing: #6366f1;
+  --msg-incoming: rgba(30, 41, 59, 0.8);
+  
+  --shape-1: #312e81;
+  --shape-2: #831843;
+  
+  --font-main: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme="light"] {
+  /* Light Theme Override */
+  --bg-color: #f8fafc;
+  --bg-gradient: radial-gradient(circle at top left, #e2e8f0 0%, #f8fafc 100%);
+  
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+  
+  --primary: #4f46e5;
+  --primary-glow: rgba(79, 70, 229, 0.2);
+  --primary-hover: #4338ca;
+  
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  
+  --msg-outgoing: #4f46e5;
+  --msg-incoming: rgba(255, 255, 255, 0.9);
+  
+  --shape-1: #c7d2fe;
+  --shape-2: #fbcfe8;
+}
+
+/* ── 2. Global Resets ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-main);
+  background: var(--bg-gradient);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  overflow: hidden; /* App layout handles internal scrolling */
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* ── 3. Utility Classes ── */
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+}
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--glass-bg);
+}
+
+/* Background Blobs */
+.glow-bg {
+  position: fixed; inset: 0; z-index: -1;
+  overflow: hidden; filter: blur(80px); opacity: 0.6;
+}
+.blob {
+  position: absolute; border-radius: 50%;
+  animation: float 15s infinite alternate ease-in-out;
+}
+.blob-1 {
+  width: 400px; height: 400px; background: var(--shape-1);
+  top: -10%; left: -10%;
+}
+.blob-2 {
+  width: 500px; height: 500px; background: var(--shape-2);
+  bottom: -20%; right: -10%; animation-delay: -5s;
+}
+
+@keyframes float {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(30px, 50px) scale(1.1); }
+}
+
+/* ── 4. Main Application Layout ── */
+.app-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  padding: 20px;
+  gap: 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ── 5. Sidebar (Peer List & Profile) ── */
+.sidebar {
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.my-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.my-info h3 { font-size: 15px; font-weight: 600; }
+.my-status { font-size: 12px; color: var(--text-muted); }
+
+.sidebar-actions { display: flex; gap: 8px; }
+
+.search-container {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.search-wrapper {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  transition: border-color 0.3s;
+}
+.search-wrapper:focus-within { border-color: var(--primary); }
+.search-icon { width: 18px; height: 18px; color: var(--text-muted); margin-right: 10px; }
+.search-wrapper input {
+  background: none; border: none; color: var(--text-main);
+  outline: none; width: 100%; font-size: 14px;
+}
+.network-status {
+  font-size: 11px;
+  color: var(--primary);
+  margin-top: 8px;
+  text-align: right;
+  animation: pulse-text 2s infinite;
+}
+
+.contact-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+.contact-list::-webkit-scrollbar { width: 6px; }
+.contact-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.chat-item:hover { background: rgba(255, 255, 255, 0.05); }
+.chat-item.active-chat-item { background: var(--primary-glow); }
+
+.chat-item-info { flex: 1; }
+.chat-item-header { display: flex; justify-content: space-between; align-items: baseline; }
+.chat-item-name { font-weight: 600; font-size: 15px; }
+
+.empty-state-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 14px;
+  gap: 16px;
+}
+.radar-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--glass-border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* ── 6. Main Chat Area ── */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.idle-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--text-muted);
+}
+.idle-graphic svg { width: 80px; height: 80px; color: var(--primary); margin-bottom: 20px; opacity: 0.8; }
+.idle-view h2 { color: var(--text-main); margin-bottom: 10px; }
+
+.active-chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat-header {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--glass-border);
+  background: rgba(0,0,0,0.1);
+}
+.chat-peer-info { display: flex; align-items: center; gap: 12px; }
+.peer-details h3 { font-size: 16px; font-weight: 600; }
+.status-indicator { font-size: 12px; color: var(--success); }
+
+/* Messages Board */
+.messages-board {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.messages-board::-webkit-scrollbar { width: 6px; }
+.messages-board::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+.msg-wrapper {
+  display: flex;
+  flex-direction: column;
+  max-width: 65%;
+}
+.msg-wrapper.incoming { align-self: flex-start; }
+.msg-wrapper.outgoing { align-self: flex-end; align-items: flex-end; }
+
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.incoming .msg-bubble {
+  background: var(--msg-incoming);
+  border-bottom-left-radius: 4px;
+}
+.outgoing .msg-bubble {
+  background: var(--msg-outgoing);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.msg-time { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* File Message styling */
+.file-bubble {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+}
+.file-icon svg { color: inherit; opacity: 0.8; }
+.file-details { display: flex; flex-direction: column; }
+.file-name { font-weight: 600; font-size: 14px; }
+.file-size { font-size: 12px; opacity: 0.7; }
+
+/* Input Dock */
+.input-dock {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--glass-border);
+  background: rgba(0,0,0,0.1);
+}
+
+#messageTextBox {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 12px 20px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 15px;
+  resize: none;
+  outline: none;
+  max-height: 100px;
+}
+#messageTextBox:focus { border-color: var(--primary); }
+
+.send-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.send-btn:hover { background: var(--primary-hover); transform: scale(1.05); }
+.send-btn svg { width: 20px; height: 20px; }
+
+/* ── 7. Transfer Progress Area ── */
+.transfer-progress-area {
+  padding: 12px 24px;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid var(--glass-border);
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.progress-bar-track {
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), #a855f7);
+  transition: width 0.2s ease;
+}
+
+/* ── 8. Receive Toast ── */
+.receive-toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; padding: 16px 20px; border-radius: 16px;
+  display: flex; align-items: center; gap: 16px;
+  min-width: 320px;
+  animation: slide-up 0.4s ease;
+}
+.toast-content { flex: 1; }
+.toast-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.toast-file { font-size: 12px; color: var(--text-muted); }
+.toast-actions { display: flex; gap: 8px; }
+.btn-icon {
+  width: 36px; height: 36px; border: none; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: 0.2s; color: white;
+}
+.btn-icon.success { background: var(--success); }
+.btn-icon.danger { background: var(--danger); }
+.btn-icon:hover { transform: scale(1.1); }
+
+/* Animations */
+@keyframes spin { 100% { transform: rotate(360deg); } }
+@keyframes pulse-text { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes slide-up { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ── 9. Responsive Adjustments ── */
+@media (max-width: 800px) {
+  .app-layout { padding: 0; gap: 0; flex-direction: column; }
+  .sidebar { width: 100%; border-radius: 0; height: 30vh; border-bottom: 1px solid var(--glass-border); }
+  .chat-area { border-radius: 0; height: 70vh; }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "swiftshare",
+  "version": "1.0.0",
+  "description": "High-performance P2P file sharing and messaging app for local Wi-Fi networks.",
+  "author": "Md Shohag Islam",
+  "type": "module",
+  "scripts": {
+   
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    
+   
+    "worker:dev": "cd worker && wrangler dev",
+    "worker:deploy": "cd worker && wrangler deploy",
+    
+    
+    "db:local": "cd worker && wrangler d1 execute swiftshare-local-db --local --file=./schema.sql",
+    "db:remote": "cd worker && wrangler d1 execute swiftshare-local-db --remote --file=./schema.sql"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.2"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0",
+    "wrangler": "^3.50.0"
+  }
+}

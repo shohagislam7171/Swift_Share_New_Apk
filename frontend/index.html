@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftShare | Local P2P Chat & File Share</title>
+    
+    <!-- Premium Fonts: Plus Jakarta Sans for UI, JetBrains Mono for IDs -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Global Stylesheet -->
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- Ambient Glowing Background for Glassmorphism -->
+    <div class="glow-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- ==========================================
+         MAIN APPLICATION UI (WHATSAPP STYLE)
+         ========================================== -->
+    <div id="mainApp" class="app-layout">
+        
+        <!-- SIDEBAR: User Profile & Local Peer List -->
+        <aside class="sidebar glass-panel">
+            <header class="sidebar-header">
+                <div class="my-profile">
+                    <!-- User Avatar -->
+                    <div class="avatar-container ripple-effect">
+                        <img src="default_avatar.jpg" alt="My Profile" id="myProfilePic" class="avatar" onerror="this.src='https://ui-avatars.com/api/?name=Me&background=0D8ABC&color=fff'">
+                    </div>
+                    <div class="my-info">
+                        <h3 id="myName">My Device</h3>
+                        <!-- Status indicator showing the WebRTC Peer ID -->
+                        <span class="my-status" id="myPeerIdStatus">Connecting to network...</span>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <!-- Theme Toggle -->
+                    <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    </button>
+                    <!-- Settings -->
+                    <button class="icon-btn" id="settingsBtn" title="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Network Radar / Search -->
+            <div class="search-container">
+                <div class="search-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="searchInput" placeholder="Search local devices...">
+                </div>
+                <div class="network-status" id="networkStatus">Scanning local Wi-Fi...</div>
+            </div>
+
+            <!-- Discovered Peers List -->
+            <div class="contact-list" id="contactList">
+                <div class="empty-state-list">
+                    <div class="radar-spinner"></div>
+                    <p>Waiting for devices on your network...</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CHAT & FILE SHARE WINDOW -->
+        <main class="chat-area glass-panel">
+            
+            <!-- Default Idle Screen (Before selecting a peer) -->
+            <div id="idleChatView" class="idle-view">
+                <div class="idle-graphic">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <h2>SwiftShare Local P2P</h2>
+                <p>Fast, secure, and direct browser-to-browser transfers.<br>Select a device from the left to start sharing.</p>
+            </div>
+
+            <!-- Active Chat Interface -->
+            <div id="activeChatView" class="active-chat hidden">
+                <!-- Chat Header -->
+                <header class="chat-header">
+                    <div class="chat-peer-info">
+                        <img src="" id="peerAvatar" class="avatar" alt="Peer">
+                        <div class="peer-details">
+                            <h3 id="peerName">Loading...</h3>
+                            <span id="peerConnectionStatus" class="status-indicator">Connected via WebRTC</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Messages & File Transfer Board -->
+                <div class="messages-board" id="messagesBoard">
+                    <!-- Dynamic messages injected here -->
+                </div>
+
+                <!-- Input Dock (Text & File Attach) -->
+                <footer class="input-dock">
+                    <div class="attachment-wrapper">
+                        <input type="file" id="fileInput" class="hidden-input" multiple>
+                        <label for="fileInput" class="icon-btn attach-btn" title="Send File">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        </label>
+                    </div>
+                    <textarea id="messageTextBox" placeholder="Type a message..." rows="1"></textarea>
+                    <button id="sendMsgBtn" class="send-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </footer>
+                
+                <!-- Active Transfer Progress Bar (Hidden by default) -->
+                <div id="transferProgressArea" class="transfer-progress-area hidden">
+                    <div class="progress-info">
+                        <span id="progressFilename" class="truncate">Sending file.zip...</span>
+                        <span id="progressPercent" class="mono">0%</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progressBarFill"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         INCOMING TRANSFER TOAST
+         ========================================== -->
+    <div id="receiveToast" class="receive-toast hidden glass-panel">
+        <div class="toast-indicator pulse"></div>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Incoming File</div>
+            <div class="toast-file mono" id="toastFileName">document.pdf</div>
+        </div>
+        <div class="toast-actions">
+            <button id="acceptTransferBtn" class="btn-icon success" title="Accept">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button id="declineTransferBtn" class="btn-icon danger" title="Decline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODULAR JAVASCRIPT IMPORTS
+         ========================================== -->
+    <!-- External PeerJS Library for WebRTC Abstraction -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    
+    <!-- Custom Modules -->
+    <script type="module" src="./js/peer.js"></script>
+    <script type="module" src="./js/ui.js"></script>
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>
